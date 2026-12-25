@@ -485,6 +485,7 @@ input:focus {
   height: var(--slot-ch);
 }
 .slot {
+  container-type: inline-size; /* lets the status word size itself to the card */
   position: relative;
   z-index: 1;
   width: 100%;
@@ -520,7 +521,7 @@ input:focus {
   filter: drop-shadow(0 2px 2px #0004);
 }
 .ship.compact .slot-icon {
-  font-size: calc(var(--slot-cw) * 0.36);
+  font-size: calc(var(--slot-cw) * 0.44);
 }
 .slot-name {
   font-size: 0.62rem;
@@ -534,25 +535,44 @@ input:focus {
   display: none;
 }
 .slot-status {
-  font-size: 0.56rem;
+  /* "ENCRIPTADO" is the longest word: scale with the card so it always fits */
+  font-size: min(0.56rem, 12.5cqw);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
   padding: 3px 0 4px;
   color: #5b6175;
 }
+/* Rivals' cards are too small for words: the ring, stripes and badge show the state. */
+.ship.compact .slot {
+  grid-template-rows: 1fr;
+  padding-bottom: 4px;
+}
+.ship.compact .slot-status {
+  display: none;
+}
 .slot-badge {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 24px;
-  height: 24px;
+  z-index: 2;
+  top: -9px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 0.75rem;
+  font-size: 0.68rem;
+  line-height: 1;
   background: var(--paper);
   box-shadow: 0 2px 6px #0007;
+}
+.ship.compact .slot-badge {
+  top: -7px;
+  right: -7px;
+  width: 17px;
+  height: 17px;
+  font-size: 0.55rem;
 }
 .slot.status-infected {
   box-shadow: 0 0 0 2px #ff5d5d, 0 0 18px #ff5d5daa, 0 6px 14px #0006;
@@ -1172,9 +1192,6 @@ input:focus {
   }
   .slot-name {
     font-size: 0.52rem;
-  }
-  .slot-status {
-    font-size: 0.48rem;
   }
   .piles {
     gap: 22px;
