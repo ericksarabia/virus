@@ -1,0 +1,35 @@
+{
+  "name": "byte-cartas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n web,worker -c cyan,magenta \"astro dev\" \"pnpm dev:worker\"",
+    "dev:worker": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\" && wrangler dev --port 8787",
+    "build": "astro build",
+    "preview": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "astro": "^7.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^22.23.4",
+      "onFail": "download"
+    }
+  }
+}
