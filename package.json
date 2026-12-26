@@ -2,6 +2,7 @@
   "name": "malware",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.1.3",
   "scripts": {
     "dev": "concurrently -n web,worker -c cyan,magenta \"astro dev\" \"pnpm dev:worker\"",
     "dev:worker": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\" && wrangler dev --port 8787",
