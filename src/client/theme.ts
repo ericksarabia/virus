@@ -1,7 +1,7 @@
 import type { Card, Color, LogEvent, ModuleCard, SlotStatus, SpecialKind } from '../engine';
 
 /** All theme text and art lives here: swap this file to re-skin the game. */
-export const GAME_NAME = 'Byte';
+export const GAME_NAME = 'Malware';
 export const GAME_ICON = '💻';
 
 /** Components share pronouns so sentences read naturally ("tu Batería", "la Pantalla de Ana"). */

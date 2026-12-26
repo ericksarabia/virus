@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientMessage, RoomView, ServerMessage } from '../protocol';
 
-const TOKEN_KEY = 'byte:token';
-const NAME_KEY = 'byte:name';
+const TOKEN_KEY = 'malware:token';
+const NAME_KEY = 'malware:name';
 
 /** One random token per browser identifies the player's seat, so reloads and dropped connections rejoin it. */
 export function getToken(): string {

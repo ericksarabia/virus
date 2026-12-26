@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "byte-cartas",
+  "name": "malware",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-15",
   // Astro builds a static site into dist/. Only /api/* reaches the Worker; everything else is served as assets.

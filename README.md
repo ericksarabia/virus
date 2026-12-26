@@ -1,4 +1,4 @@
-# Byte
+# Malware
 
 Online card game for 2–4 players: build a computer with 4 healthy components before anyone else.
 
