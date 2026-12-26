@@ -9,15 +9,17 @@ interface Props {
   /** Cards still flying in from the deck. */
   hidden: Set<string>;
   draggable: boolean;
+  /** Picking cards to throw away: chosen cards are marked instead of lifted high. */
+  discarding?: boolean;
   onCard: (id: string) => void;
   bind: (id: string) => Pick<React.ComponentProps<typeof CardView>, 'onPointerDown' | 'onClickCapture'>;
 }
 
 /** Your cards held in a fan, like in real life. */
-export default function Hand({ cards, isSelected, isDimmed, draggingId, hidden, draggable, onCard, bind }: Props) {
+export default function Hand({ cards, isSelected, isDimmed, draggingId, hidden, draggable, discarding, onCard, bind }: Props) {
   const mid = (cards.length - 1) / 2;
   return (
-    <div className="hand" data-drop-hand>
+    <div className={`hand${discarding ? ' discarding' : ''}`} data-drop-hand>
       {cards.map((c, i) => {
         const off = i - mid;
         return (

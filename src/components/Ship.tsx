@@ -47,6 +47,7 @@ export default function Ship(props: Props) {
 
   return (
     <section className={cls} onClick={shipTarget ? onShip : undefined} data-ship-id={player.id}>
+      {!isYou && (
       <header className="seat-head">
         <span className={`dot ${connected ? 'on' : 'off'}`} title={connected ? 'Conectado' : 'Desconectado'} />
         <span className="seat-name">
@@ -64,6 +65,7 @@ export default function Ship(props: Props) {
           </div>
         )}
       </header>
+      )}
       <div className="slots">
         {player.body.length === 0 && <p className="empty">{isYou ? 'Arrastra aquí tus componentes' : 'Sin componentes'}</p>}
         {player.body.map((slot) => {

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   HAND_SIZE,
@@ -456,17 +456,21 @@ export default function Game({ room, send }: Props) {
             onClick={discardMode && discardSel.length > 0 ? () => act({ type: 'discard', cardIds: discardSel }) : undefined}
           />
         </div>
-        {lastEvent ? (
-          <p className="last-event" key={lastEvent.seq}>
-            {describeEvent(lastEvent.event, name)}
-          </p>
-        ) : (
-          <p className="last-event">Empieza {g.turnPlayerId === you ? 'tú' : name(g.turnPlayerId)}.</p>
-        )}
       </div>
 
       <div className="me">
         <Ship {...shipProps(me)} />
+        <Hand
+          cards={g.hand}
+          isSelected={(id) => (discardMode ? discardSel.includes(id) : id === selectedId)}
+          isDimmed={(id) => canPlay && !discardMode && !playable.has(id)}
+          draggingId={drag.dragId}
+          hidden={hiddenHand}
+          draggable={canPlay && !discardMode}
+          discarding={discardMode}
+          onCard={onCard}
+          bind={drag.bind}
+        />
         <Hint
           room={room}
           send={send}
@@ -480,6 +484,16 @@ export default function Game({ room, send }: Props) {
           swapFirst={swapFirst}
           moves={moves}
           contagionFrom={contagionFrom}
+          myName={name(you)}
+          news={
+            lastEvent ? (
+              <span className="hint-news" key={lastEvent.seq}>
+                {describeEvent(lastEvent.event, name)}
+              </span>
+            ) : (
+              <span className="hint-news">Empieza {g.turnPlayerId === you ? 'tú' : name(g.turnPlayerId)}.</span>
+            )
+          }
           turnName={name(g.turnPlayerId)}
           turnConnected={connected(g.turnPlayerId)}
           onPlay={act}
@@ -488,16 +502,6 @@ export default function Game({ room, send }: Props) {
             setDiscardMode(true);
           }}
           onCancel={resetAll}
-        />
-        <Hand
-          cards={g.hand}
-          isSelected={(id) => (discardMode ? discardSel.includes(id) : id === selectedId)}
-          isDimmed={(id) => canPlay && !discardMode && !playable.has(id)}
-          draggingId={drag.dragId}
-          hidden={hiddenHand}
-          draggable={canPlay && !discardMode}
-          onCard={onCard}
-          bind={drag.bind}
         />
       </div>
 
@@ -576,6 +580,9 @@ interface HintProps {
   swapFirst: SlotRef | null;
   moves: ContagionMove[];
   contagionFrom: string | null;
+  myName: string;
+  /** The last thing that happened at the table: the bar's first line. */
+  news: ReactNode;
   turnName: string;
   turnConnected: boolean;
   onPlay: (a: Action) => void;
@@ -585,11 +592,22 @@ interface HintProps {
 
 /** One line telling you what to do now, plus the buttons for it. */
 function Hint(p: HintProps) {
-  if (p.room.game!.winner) return <div className="hint" />;
+  // Your name leads the bar: it replaces the header of your computer.
+  const who = (
+    <>
+      {p.news}
+      <span className={`hint-who${p.myTurn ? ' turn' : ''}`}>
+        {p.myName}
+        <small> (tú)</small>
+      </span>
+    </>
+  );
+  if (p.room.game!.winner) return <div className="hint">{who}</div>;
 
   if (!p.myTurn) {
     return (
       <div className="hint">
+        {who}
         <span>
           Turno de <b>{p.turnName}</b>
           {!p.turnConnected && ' (desconectado)'}
@@ -606,6 +624,7 @@ function Hint(p: HintProps) {
   if (p.phase === 'draw') {
     return (
       <div className="hint mine">
+        {who}
         <span>
           👉 Toma {p.toDraw} carta{p.toDraw === 1 ? '' : 's'} del mazo
         </span>
@@ -622,6 +641,7 @@ function Hint(p: HintProps) {
   if (p.discardMode) {
     return (
       <div className="hint mine">
+        {who}
         <span>Elige de 1 a 3 cartas y tíralas al descarte</span>
         <button className="btn primary small" disabled={p.discardSel.length === 0} onClick={() => p.onPlay({ type: 'discard', cardIds: p.discardSel })}>
           Descartar ({p.discardSel.length})
@@ -635,6 +655,7 @@ function Hint(p: HintProps) {
   if (!card) {
     return (
       <div className="hint mine">
+        {who}
         <span>
           <b>Tu turno:</b> arrastra una carta a su objetivo o al descarte
         </span>
@@ -648,6 +669,7 @@ function Hint(p: HintProps) {
   if (p.plays.length === 0) {
     return (
       <div className="hint mine">
+        {who}
         <span>Esta carta no tiene jugada ahora: tírala al descarte</span>
         <button className="btn small" onClick={() => p.onPlay({ type: 'discard', cardIds: [card.id] })}>
           Descartarla
@@ -670,6 +692,7 @@ function Hint(p: HintProps) {
 
   return (
     <div className="hint mine">
+      {who}
       <span>{hints[card.kind]}</span>
       {card.kind === 'module' && (
         <button className="btn primary small" onClick={() => p.onPlay({ type: 'install', cardId: card.id })}>

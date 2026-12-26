@@ -293,7 +293,7 @@ input:focus {
 
 /* ---------- table ---------- */
 .room:has(.table) {
-  height: 100dvh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -313,10 +313,9 @@ input:focus {
 
 .table {
   position: relative;
-  /* The table fills the rest of the screen, so your hand sits on its bottom edge. */
+  /* Fills the rest of the screen; on short screens the page scrolls instead of hiding the turn bar. */
   flex: 1;
-  min-height: 600px;
-  overflow: clip;
+  overflow-x: clip;
   display: grid;
   gap: 10px 18px;
   padding: 12px 20px 0;
@@ -765,15 +764,13 @@ input:focus {
 }
 
 /* ---------- your hand ---------- */
-/* Cards are held at the bottom edge: the lower part stays off the table until you lift one. */
+/* Your cards, fully visible, with room above for the lift on hover/selection. */
 .hand {
-  --peek: calc(var(--card-h) * 0.3);
   position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  height: calc(var(--card-h) - var(--peek) + 16px);
-  padding-top: 16px;
+  padding: 14px 0 6px;
   width: 100%;
 }
 .fan-item {
@@ -782,12 +779,31 @@ input:focus {
   transition: transform 0.25s;
 }
 .fan-item .card:hover {
-  transform: translateY(calc(var(--peek) * -1 - 6px)) scale(1.04);
+  transform: translateY(-14px) scale(1.04);
   box-shadow: 0 1px 0 #cfc6b4, 0 18px 30px #0008;
 }
 .fan-item .card.selected {
-  transform: translateY(calc(var(--peek) * -1 - 14px)) scale(1.06);
+  transform: translateY(-24px) scale(1.06);
   box-shadow: 0 0 0 3px var(--gold), 0 20px 34px #0009;
+}
+/* Cards picked for discarding lift only a little and get a bin marker. */
+.hand.discarding .fan-item .card.selected {
+  transform: translateY(-10px);
+  box-shadow: 0 0 0 3px #ff5d5d, 0 14px 26px #0008;
+}
+.hand.discarding .card.selected::after {
+  content: '🗑️';
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  background: var(--paper);
+  box-shadow: 0 2px 6px #0007;
 }
 .card.dimmed {
   filter: saturate(0.35) brightness(0.8);
@@ -799,7 +815,27 @@ input:focus {
   align-self: center;
 }
 
+.hint-who {
+  font-weight: 800;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #ffffff14;
+}
+.hint-who small {
+  font-weight: 500;
+  opacity: 0.7;
+}
+/* Gold like the rivals' "Turno" badge when it is your turn. */
+.hint-who.turn {
+  background: var(--gold);
+  color: #3a2a00;
+}
+/* Below your cards and above them in stacking: a lifted card never covers these buttons. */
 .hint {
+  position: relative;
+  z-index: 10;
+  margin-bottom: 4px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -814,6 +850,7 @@ input:focus {
   font-size: 0.9rem;
   backdrop-filter: blur(6px);
   max-width: calc(100% - 16px);
+  white-space: nowrap;
   text-align: center;
 }
 .hint:empty {
@@ -904,15 +941,14 @@ input:focus {
   cursor: pointer;
 }
 
-.last-event {
-  margin: 0;
-  max-width: min(92%, 420px);
-  padding: 6px 14px;
-  border-radius: 99px;
-  background: #0000004d;
-  color: #fff;
-  font-size: 0.88rem;
-  text-align: center;
+/* Status bar: your part first, then a pipe, then what just happened at the table. */
+.hint-news {
+  order: 99;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: #ffffffb8;
+  padding: 0 6px 0 12px;
+  border-left: 1px solid #ffffff38;
   animation: fade-up 0.4s ease-out;
 }
 
@@ -1203,10 +1239,21 @@ input:focus {
     font-size: 0.72rem;
   }
   .hand {
-    --peek: calc(var(--card-h) * 0.22);
+    padding: 12px 0 4px;
   }
   .hint {
     font-size: 0.8rem;
+    white-space: normal;
+  }
+  /* Too narrow for one line: the last play gets its own line on top. */
+  .hint-news {
+    order: -1;
+    flex-basis: 100%;
+    white-space: normal;
+    font-size: 0.75rem;
+    padding: 0 0 6px;
+    border-left: 0;
+    border-bottom: 1px solid #ffffff1a;
   }
   .table.seats-1 .seat,
   .table.seats-2 .seat {
